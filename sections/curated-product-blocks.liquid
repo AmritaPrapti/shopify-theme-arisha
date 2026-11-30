@@ -53,6 +53,21 @@
                             custom_badge: block.settings.custom_badge
                         %}
                     </div>
+                    {%- comment -%}
+                      A product Shopify can't load (e.g. off the Online Store while sold out) comes through
+                      as an empty, truthy object. The product form needs a real product, so show a
+                      disabled sold-out button instead of erroring.
+                    {%- endcomment -%}
+                    {%- if product == blank -%}
+                        <button
+                            type="button"
+                            class="quick-add__submit button button--full-width button--secondary"
+                            disabled
+                            style="{% if block.settings.make_it_selected %}background-color: {{ block.settings.bg_color }}; color: {{ block.settings.color_text }};{% endif %}"
+                        >
+                            <span>{{ 'products.product.sold_out' | t }}</span>
+                        </button>
+                    {%- else -%}
                     <product-form data-section-id="{{ section.id }}">
                         {%- form 'product',
                             product,
@@ -98,6 +113,7 @@
                             </button>
                         {%- endform -%}
                     </product-form>
+                    {%- endif -%}
                 </div>
             {% endif %}
         {% endfor %}
