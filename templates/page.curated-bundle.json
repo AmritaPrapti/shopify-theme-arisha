@@ -103,8 +103,8 @@
             "badge": "",
             "bg_color": "#cc858f",
             "color_text": "#ffffff",
-            "custom_price": "",
-            "custom_compare_at_price": "",
+            "custom_price": "130",
+            "custom_compare_at_price": "160",
             "custom_badge": ""
           }
         },
@@ -124,7 +124,7 @@
             "badge": "Most Popular",
             "bg_color": "#b07a72",
             "color_text": "#ffffff",
-            "custom_price": "310.00",
+            "custom_price": "295",
             "custom_compare_at_price": "345.00",
             "custom_badge": ""
           }
@@ -145,7 +145,7 @@
             "badge": "Best Value",
             "bg_color": "#8b7d74",
             "color_text": "#ffffff",
-            "custom_price": "403.00",
+            "custom_price": "340",
             "custom_compare_at_price": "475.00",
             "custom_badge": ""
           }
