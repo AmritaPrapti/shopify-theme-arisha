@@ -36,8 +36,8 @@
           "type": "welcomeprice",
           "settings": {
             "price_text": "",
-            "sale_price": "$100",
-            "regular_price": ""
+            "sale_price": "$85",
+            "regular_price": "$100"
           }
         },
         "buy_buttons_fmfCqF": {
@@ -112,7 +112,10 @@
           "type": "text",
           "settings": {
             "text": "<p><em>for her. by Arisa</em> was created to support new mothers during the often-overlooked postpartum period. After birth, the body is healing, rebuilding, and adjusting —and its needs begin to shift.</p><p>Our soups, snacks, and teas are thoughtfully prepared to support recovery, restore energy, and offer nourishment that feels easy to receive during early motherhood.</p><p><em><strong>Because mothers deserve to be cared for, too.</strong></em></p>",
-            "text_style": "body"
+            "text_style": "body",
+            "list_style": "default",
+            "list_icon_color": "#b07a72",
+            "list_indent": 24
           }
         }
       },
@@ -394,6 +397,8 @@
       "settings": {
         "desktop_content_position": "center",
         "content_alignment": "center",
+        "background_image_position": "center",
+        "background_image_opacity": 100,
         "color_scheme": "scheme-4b568235-d2f3-4d67-b134-6b6f6d84c70a",
         "full_width": true,
         "padding_top": 60,
