@@ -75,6 +75,8 @@
       "settings": {
         "desktop_content_position": "center",
         "content_alignment": "center",
+        "background_image_position": "center",
+        "background_image_opacity": 100,
         "color_scheme": "scheme-4b568235-d2f3-4d67-b134-6b6f6d84c70a",
         "full_width": true,
         "padding_top": 40,
@@ -89,7 +91,7 @@
           "settings": {
             "heading": "How should I eat your meals? How many per day?",
             "icon": "none",
-            "row_content": "<p>Our meals are formulated based on <strong>traditional Eastern medicine</strong>, designed to actively support recovery and balance rather than simply satisfy hunger. We recommend eating <strong>at least two soups or stews per day</strong>, especially during the postpartum period.</p><p>This may sound like a lot—but in <strong>Korean postpartum tradition</strong>, mothers typically eat <strong>3–4 bowls of Seaweed Soup (Miyeok Guk)</strong> every day for several weeks after giving birth. The repetition is intentional—healing in these traditions comes through <strong>consistency and warmth</strong>, not variety.</p>",
+            "row_content": "<p>Our meals are formulated based on <strong>traditional Japanese food principles</strong>, designed to actively support recovery and balance rather than simply satisfy hunger. We recommend eating <strong>at least two soups or stews per day</strong>, especially during the postpartum period.</p><p>This may sound like a lot—but in <strong>Korean postpartum tradition</strong>, mothers typically eat <strong>3–4 bowls of Seaweed Soup (Miyeok Guk)</strong> every day for several weeks after giving birth. The repetition is intentional—healing in these traditions comes through <strong>consistency and warmth</strong>, not variety.</p>",
             "page": ""
           }
         },
@@ -134,7 +136,7 @@
           "settings": {
             "heading": "Can your products be consumed even if not postpartum?",
             "icon": "none",
-            "row_content": "<p>Absolutely. Our recipes are rooted in <strong>Eastern medicine</strong>, designed to support balance, circulation, and vitality for anyone—especially women navigating hormonal shifts, stress, or fatigue.</p><p>We’ve found our foods especially resonate with <strong>busy mothers, those in menopause, people recovering from illness, and the elderly</strong>. Simply choose what your body craves—our bodies often know what they need.</p><p>All of our products are <strong>safe and nourishing during pregnancy</strong>, supporting the body through its natural changes. However, some items include <strong>potent ingredients used in Eastern medicine</strong> that are best enjoyed <strong>in moderation</strong> during this time. Please refer to each product description for guidance on which products this applies to.</p>",
+            "row_content": "<p>Absolutely. Our recipes are rooted in <strong>Japanese food traditions</strong>, designed to support balance, circulation, and vitality for anyone—especially women navigating hormonal shifts, stress, or fatigue.</p><p>We’ve found our foods especially resonate with <strong>busy mothers, those in menopause, people recovering from illness, and the elderly</strong>. Simply choose what your body craves—our bodies often know what they need.</p><p>All of our products are <strong>safe and nourishing during pregnancy</strong>, supporting the body through its natural changes. However, some items include <strong>potent ingredients used in Eastern medicine</strong> that are best enjoyed <strong>in moderation</strong> during this time. Please refer to each product description for guidance on which products this applies to.</p>",
             "page": ""
           }
         },
@@ -152,7 +154,7 @@
           "settings": {
             "heading": "Can pregnant women consume your products?",
             "icon": "none",
-            "row_content": "<p>All of our products are <strong>safe and nourishing during pregnancy</strong>, supporting the body through its natural changes. However, some items include <strong>potent ingredients used in Eastern medicine</strong> that are best enjoyed <strong>in moderation</strong> during this time. Please refer to each product description for guidance on which products this applies to.</p>",
+            "row_content": "<p>All of our products are <strong>safe and nourishing during pregnancy</strong>, supporting the body through its natural changes. However, some items include <strong>potent herbal ingredients from Japanese tradition</strong> that are best enjoyed <strong>in moderation</strong> during this time. Please refer to each product description for guidance on which products this applies to.</p>",
             "page": ""
           }
         }
@@ -176,6 +178,10 @@
         "heading": "Products.",
         "heading_size": "h1",
         "heading_alignment": "center",
+        "heading_position": "top",
+        "row_border": "theme",
+        "row_border_color": "#e5ddd8",
+        "row_border_width": 1,
         "layout": "none",
         "container_color_scheme": "",
         "color_scheme": "",
@@ -261,6 +267,10 @@
         "heading": "Shipping, Delivery and Orders.",
         "heading_size": "h1",
         "heading_alignment": "center",
+        "heading_position": "top",
+        "row_border": "theme",
+        "row_border_color": "#e5ddd8",
+        "row_border_width": 1,
         "layout": "none",
         "container_color_scheme": "",
         "color_scheme": "",
