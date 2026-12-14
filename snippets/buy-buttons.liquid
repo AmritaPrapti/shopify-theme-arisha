@@ -18,8 +18,14 @@
         assign gift_card_recipient_feature_active = true
       endif
 
+      # Gift details popup: only on templates whose section has a "Gift details" block
+      assign gift_details_block = null
+      if section.blocks.size > 0 and product.gift_card? == false
+        assign gift_details_block = section.blocks | where: 'type', 'gift_details' | first
+      endif
+
       assign show_dynamic_checkout = false
-      if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
+      if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false and gift_details_block == null
         assign show_dynamic_checkout = true
       endif
     -%}
@@ -79,6 +85,14 @@
 
         {%- if gift_card_recipient_feature_active -%}
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+        {%- endif -%}
+
+        {%- if gift_details_block -%}
+          {%- render 'gift-details-popup',
+            gift: gift_details_block.settings,
+            block_id: gift_details_block.id,
+            product: product
+          -%}
         {%- endif -%}
 
         <div class="product-form__buttons">

@@ -908,6 +908,9 @@
 
               {%- when 'variant_picker' -%}
                 {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+              {%- when 'gift_details' -%}
+                {%- comment -%} Settings only: the popup itself is rendered inside the product form by buy-buttons. {%- endcomment -%}
+                <div hidden {{ block.shopify_attributes }}></div>
               {%- when 'buy_buttons' -%}
                 {%- render 'buy-buttons',
                   block: block,
@@ -1469,6 +1472,142 @@
           "default": true,
           "label": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.label",
           "info": "t:sections.main-product.blocks.buy_buttons.settings.show_gift_card_recipient.info"
+        }
+      ]
+    },
+    {
+      "type": "gift_details",
+      "name": "Gift details",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Opens a popup asking for the recipient's details when the buyer clicks Add to cart. Name and email must be filled in before the item can be added. The Buy it now button is hidden while this block is on."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Who is this gift for?"
+        },
+        {
+          "type": "text",
+          "id": "intro",
+          "label": "Description",
+          "default": "We'll email them to let them know a frozen shipment is on the way."
+        },
+        {
+          "type": "text",
+          "id": "first_name_label",
+          "label": "First name label",
+          "default": "Recipient first name"
+        },
+        {
+          "type": "text",
+          "id": "first_name_placeholder",
+          "label": "First name placeholder",
+          "default": "First name"
+        },
+        {
+          "type": "text",
+          "id": "last_name_label",
+          "label": "Last name label",
+          "default": "Recipient last name"
+        },
+        {
+          "type": "text",
+          "id": "last_name_placeholder",
+          "label": "Last name placeholder",
+          "default": "Last name"
+        },
+        {
+          "type": "checkbox",
+          "id": "require_last_name",
+          "label": "Require last name",
+          "info": "The first name is always required. When off, the last name is optional.",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "email_label",
+          "label": "Email label",
+          "default": "Recipient email"
+        },
+        {
+          "type": "text",
+          "id": "email_placeholder",
+          "label": "Email placeholder",
+          "default": "name@example.com"
+        },
+        {
+          "type": "text",
+          "id": "message_label",
+          "label": "Message label",
+          "default": "Gift message"
+        },
+        {
+          "type": "text",
+          "id": "message_placeholder",
+          "label": "Message placeholder",
+          "default": "This will be printed on the back of the gift card..."
+        },
+        {
+          "type": "checkbox",
+          "id": "require_message",
+          "label": "Require a message",
+          "info": "When off, the message is optional and only the recipient's name and email are required.",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "optional_label",
+          "label": "\"Optional\" tag",
+          "default": "Optional"
+        },
+        {
+          "type": "header",
+          "content": "Buttons"
+        },
+        {
+          "type": "text",
+          "id": "submit_label",
+          "label": "Confirm button",
+          "default": "Add to cart"
+        },
+        {
+          "type": "text",
+          "id": "cancel_label",
+          "label": "Cancel button",
+          "default": "Cancel"
+        },
+        {
+          "type": "text",
+          "id": "close_label",
+          "label": "Close button label",
+          "info": "Accessibility label for the popup's ✕ button.",
+          "default": "Close"
+        },
+        {
+          "type": "header",
+          "content": "Validation messages"
+        },
+        {
+          "type": "text",
+          "id": "contact_error_text",
+          "label": "Missing name or email",
+          "default": "Please add recipient's name and email address to continue."
+        },
+        {
+          "type": "text",
+          "id": "invalid_email_error_text",
+          "label": "Invalid email",
+          "default": "Please add a valid email address to continue."
+        },
+        {
+          "type": "text",
+          "id": "message_error_text",
+          "label": "Missing message",
+          "default": "Please add a gift message to continue."
         }
       ]
     },

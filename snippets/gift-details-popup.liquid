@@ -1,0 +1,500 @@
+{% comment %}
+  Gift details popup for the product page (the same popup as the Gift Bundles page's
+  "Gift details" block). Rendered inside the product form by buy-buttons when the
+  section has a "Gift details" block, so it only shows on templates that add that block.
+
+  The add-to-cart click is intercepted, the popup opens, and the item is only added
+  once the recipient's name and email are filled in. Values are submitted as line item
+  properties, and copied to order-level cart attributes for Klaviyo, Flow and exports:
+    properties[Send as gift] = "Yes"
+    properties[Recipient first name] / [Recipient last name] / [Recipient email] / [Message]
+
+  Accepts:
+  - gift: {Object} The "Gift details" block's settings
+  - block_id: {String} The "Gift details" block's id (opens the popup when the block is selected in the editor)
+  - product: {Object} Product Liquid object
+
+  Usage:
+  {% render 'gift-details-popup', gift: gift_details_block.settings, block_id: gift_details_block.id, product: product %}
+{% endcomment %}
+{%- liquid
+  assign uid = block_id | default: 'product'
+  assign first_id = 'gift-popup-first-' | append: uid
+  assign last_id = 'gift-popup-last-' | append: uid
+  assign email_id = 'gift-popup-email-' | append: uid
+  assign msg_id = 'gift-popup-msg-' | append: uid
+  assign title_id = 'gift-popup-title-' | append: uid
+-%}
+
+<style>
+  .gb-gift--product {
+    --gb-muted: #8a7a78;
+    --gb-accent: #b23a48;
+    display: contents;
+  }
+  .gb-gift--product .gb-gift__panel {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    text-align: left;
+  }
+  .gb-gift--product dialog.gb-gift__panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: min(46rem, calc(100vw - 4rem));
+    max-height: calc(100vh - 4rem);
+    margin: auto;
+    overflow-y: auto;
+    padding: 3.2rem 2.8rem;
+    border: 1px solid rgba(var(--color-foreground), 0.1);
+    border-radius: 1.6rem;
+    box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.25);
+  }
+  .gb-gift--product dialog.gb-gift__panel::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+  }
+  .gb-gift--product dialog.gb-gift__panel[open] {
+    animation: gb-gift-product-panel-in 0.18s ease-out;
+  }
+  @keyframes gb-gift-product-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.8rem);
+    }
+  }
+  .gb-gift--product .gb-gift__heading {
+    margin: 0 0 0.4rem;
+    font-size: 2.4rem;
+    font-weight: 600;
+    padding-right: 3rem;
+  }
+  .gb-gift--product .gb-gift__intro {
+    margin: 0 0 1.8rem;
+    font-size: 1.4rem;
+    color: var(--gb-muted);
+  }
+  .gb-gift--product .gb-gift__close {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    padding: 0.8rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .gb-gift--product .gb-gift__close svg {
+    width: 100%;
+    height: 100%;
+  }
+  .gb-gift--product .gb-gift__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  /* First / last name side by side, collapsing to one column when too narrow. */
+  .gb-gift--product .gb-gift__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.2rem;
+  }
+  .gb-gift--product .gb-gift__optional {
+    font-weight: 400;
+    color: var(--gb-muted);
+  }
+  .gb-gift--product .gb-gift__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.8rem;
+  }
+  .gb-gift--product .gb-gift__cancel {
+    padding: 0.8rem;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 1.3rem;
+    color: var(--gb-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .gb-gift--product .gb-gift__field label {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .gb-gift--product .gb-gift__field input,
+  .gb-gift--product .gb-gift__field textarea {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    border: 1px solid rgba(var(--color-foreground), 0.2);
+    border-radius: 0.6rem;
+    font: inherit;
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gb-gift--product .gb-gift__field input:focus,
+  .gb-gift--product .gb-gift__field input:focus-visible,
+  .gb-gift--product .gb-gift__field textarea:focus,
+  .gb-gift--product .gb-gift__field textarea:focus-visible {
+    outline: none;
+    border-color: rgba(var(--color-foreground), 0.75);
+    box-shadow: 0 0 0 0.2rem rgba(var(--color-foreground), 0.08);
+  }
+  .gb-gift--product .gb-gift__panel:focus,
+  .gb-gift--product .gb-gift__panel:focus-visible {
+    outline: none;
+  }
+  .gb-gift--product .gb-gift__field textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  .gb-gift--product .gb-gift__error {
+    color: var(--gb-accent);
+    font-size: 1.3rem;
+    margin: 1.2rem 0 0;
+    display: none;
+  }
+  .gb-gift--product .gb-gift__error.is-visible {
+    display: block;
+  }
+</style>
+
+<div
+  class="gb-gift gb-gift--product"
+  data-gb-gift
+  data-block-id="{{ block_id }}"
+  data-require-message="{{ gift.require_message }}"
+  data-require-last-name="{{ gift.require_last_name }}"
+>
+  {%- comment -%} Gift details are mandatory, so the flag is always submitted. {%- endcomment -%}
+  <input type="hidden" name="properties[Send as gift]" value="Yes">
+
+  {%- comment -%}
+    The same details as ORDER-level cart attributes (the order's note attributes), matching
+    the Gift Bundles page. A cart has only one set of attributes, so with two gifts these
+    hold the last one confirmed; the line item properties stay correct for every gift.
+  {%- endcomment -%}
+  <input type="hidden" name="attributes[Is gift order]" value="Yes">
+  <input type="hidden" name="attributes[Gift bundle name]" value="{{ product.title | escape }}">
+  <input type="hidden" name="attributes[Gift bundle URL]" value="{{ product.url | prepend: request.origin | escape }}">
+  <input type="hidden" name="attributes[Gift recipient first name]" value="" data-gb-gift-attr="first">
+  <input type="hidden" name="attributes[Gift recipient last name]" value="" data-gb-gift-attr="last">
+  <input type="hidden" name="attributes[Gift recipient email]" value="" data-gb-gift-attr="email">
+  <input type="hidden" name="attributes[Gift message]" value="" data-gb-gift-attr="message">
+
+  <dialog
+    class="gb-gift__panel"
+    data-gb-gift-panel
+    tabindex="-1"
+    {% if gift.heading != blank %}aria-labelledby="{{ title_id }}"{% endif %}
+  >
+    <button
+      type="button"
+      class="gb-gift__close"
+      data-gb-gift-cancel
+      aria-label="{{ gift.close_label | default: 'Close' | escape }}"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+
+    {%- if gift.heading != blank -%}
+      <h3 class="gb-gift__heading" id="{{ title_id }}">{{ gift.heading }}</h3>
+    {%- endif -%}
+    {%- if gift.intro != blank -%}
+      <p class="gb-gift__intro">{{ gift.intro }}</p>
+    {%- endif -%}
+
+    <div class="gb-gift__fields">
+      <div class="gb-gift__row">
+        <div class="gb-gift__field">
+          <label for="{{ first_id }}">{{ gift.first_name_label }}</label>
+          <input
+            type="text"
+            id="{{ first_id }}"
+            name="properties[Recipient first name]"
+            placeholder="{{ gift.first_name_placeholder }}"
+            autocomplete="off"
+            required
+            data-gb-gift-first
+          >
+        </div>
+
+        <div class="gb-gift__field">
+          <label for="{{ last_id }}">
+            {{ gift.last_name_label }}
+            {%- unless gift.require_last_name -%}
+              <span class="gb-gift__optional">{{ gift.optional_label }}</span>
+            {%- endunless -%}
+          </label>
+          <input
+            type="text"
+            id="{{ last_id }}"
+            name="properties[Recipient last name]"
+            placeholder="{{ gift.last_name_placeholder }}"
+            autocomplete="off"
+            {% if gift.require_last_name %}required{% endif %}
+            data-gb-gift-last
+          >
+        </div>
+      </div>
+
+      <div class="gb-gift__field">
+        <label for="{{ email_id }}">{{ gift.email_label }}</label>
+        <input
+          type="email"
+          id="{{ email_id }}"
+          name="properties[Recipient email]"
+          placeholder="{{ gift.email_placeholder }}"
+          autocomplete="email"
+          required
+          data-gb-gift-email
+        >
+      </div>
+
+      <div class="gb-gift__field">
+        <label for="{{ msg_id }}">
+          {{ gift.message_label }}
+          {%- unless gift.require_message -%}
+            <span class="gb-gift__optional">{{ gift.optional_label }}</span>
+          {%- endunless -%}
+        </label>
+        <textarea
+          id="{{ msg_id }}"
+          name="properties[Message]"
+          rows="4"
+          maxlength="500"
+          placeholder="{{ gift.message_placeholder }}"
+          {% if gift.require_message %}required{% endif %}
+          data-gb-gift-message
+        ></textarea>
+      </div>
+    </div>
+
+    <p class="gb-gift__error" data-gb-gift-error role="alert"></p>
+
+    <div class="gb-gift__actions">
+      <button type="button" class="button button--full-width" data-gb-gift-confirm>
+        {{ gift.submit_label }}
+      </button>
+      <button type="button" class="gb-gift__cancel" data-gb-gift-cancel>
+        {{ gift.cancel_label }}
+      </button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    while (root && !(root.hasAttribute && root.hasAttribute('data-gb-gift'))) {
+      root = root.previousElementSibling;
+    }
+    if (!root) return;
+
+    var panel = root.querySelector('[data-gb-gift-panel]');
+    var first = root.querySelector('[data-gb-gift-first]');
+    var last = root.querySelector('[data-gb-gift-last]');
+    var email = root.querySelector('[data-gb-gift-email]');
+    var message = root.querySelector('[data-gb-gift-message]');
+    var error = root.querySelector('[data-gb-gift-error]');
+    var confirmButton = root.querySelector('[data-gb-gift-confirm]');
+    var requireMessage = root.getAttribute('data-require-message') === 'true';
+    var requireLastName = root.getAttribute('data-require-last-name') === 'true';
+    var blockId = root.getAttribute('data-block-id');
+    var contactError = {{ gift.contact_error_text | json }};
+    var invalidEmailError = {{ gift.invalid_email_error_text | json }};
+    var messageError = {{ gift.message_error_text | json }};
+    var form = root.closest('form');
+    if (!form || !panel || typeof panel.showModal !== 'function') return;
+
+    // One-shot: set only for the submit dispatched by the confirm button, so
+    // every other route to the cart has to go through the popup first.
+    var confirmed = false;
+    var opener = null;
+
+    function open(triggerEl) {
+      if (panel.open) return;
+      opener = triggerEl || null;
+      panel.showModal();
+      // Focus the panel, not the first field, so the browser's autofill list
+      // doesn't pop over the form.
+      panel.focus({ preventScroll: true });
+    }
+
+    function close() {
+      if (!panel.open) return;
+      hideError();
+      panel.close();
+      if (opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+
+    function showError(msg, focusEl) {
+      error.textContent = msg;
+      error.classList.add('is-visible');
+      if (focusEl) focusEl.focus();
+    }
+
+    function hideError() {
+      error.classList.remove('is-visible');
+      error.textContent = '';
+    }
+
+    // Checked in the order the fields are shown, so the message points at the topmost problem.
+    function firstInvalidField() {
+      if (first.value.trim() === '') return { field: first, message: contactError };
+      if (requireLastName && last.value.trim() === '') return { field: last, message: contactError };
+      if (email.value.trim() === '') return { field: email, message: contactError };
+      if (!email.checkValidity()) return { field: email, message: invalidEmailError };
+      if (requireMessage && message.value.trim() === '') return { field: message, message: messageError };
+      return null;
+    }
+
+    [first, last, email, message].forEach(function (el) {
+      el.addEventListener('input', hideError);
+    });
+
+    // ---- Order-level cart attributes -------------------------------------------
+    // Cart attributes are not part of the documented /cart/add payload, so they are
+    // also written with /cart/update.js once the item is in the cart.
+    var attrPairs = [
+      [first, root.querySelector('[data-gb-gift-attr="first"]')],
+      [last, root.querySelector('[data-gb-gift-attr="last"]')],
+      [email, root.querySelector('[data-gb-gift-attr="email"]')],
+      [message, root.querySelector('[data-gb-gift-attr="message"]')],
+    ];
+
+    function syncAttributes() {
+      attrPairs.forEach(function (pair) {
+        if (pair[1]) pair[1].value = pair[0].value.trim();
+      });
+    }
+
+    function pushAttributes() {
+      var payload = {};
+      root.querySelectorAll('input[name^="attributes["]').forEach(function (input) {
+        var key = input.name.slice(11, -1);
+        if (key) payload[key] = input.value;
+      });
+      var url = (window.routes && window.routes.cart_update_url) || '/cart/update';
+      fetch(url + '.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ attributes: payload }),
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('cart/update.js responded ' + response.status);
+        })
+        .catch(function (e) {
+          // The add itself already succeeded, so this must not break the cart.
+          console.warn('[gift] could not save cart attributes', payload, e);
+        });
+    }
+
+    confirmButton.addEventListener('click', function () {
+      var invalid = firstInvalidField();
+      if (invalid) {
+        showError(invalid.message, invalid.field);
+        return;
+      }
+      hideError();
+      syncAttributes();
+      close();
+      confirmed = true;
+      // Synchronous: product-form.js reads the form on this event, and the flag
+      // is cleared again before anything else can submit.
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+      confirmed = false;
+    });
+
+    root.querySelectorAll('[data-gb-gift-cancel]').forEach(function (el) {
+      el.addEventListener('click', close);
+    });
+
+    panel.addEventListener('keydown', function (evt) {
+      // The fields belong to the product form, so Enter in a single-line input would
+      // otherwise submit it instead of confirming the gift details.
+      if (evt.key === 'Enter' && evt.target.tagName === 'INPUT') {
+        evt.preventDefault();
+        confirmButton.click();
+      }
+    });
+
+    // A click on ::backdrop targets the dialog itself.
+    panel.addEventListener('click', function (evt) {
+      if (evt.target === panel) close();
+    });
+    // Esc closes natively; keep the error state in sync.
+    panel.addEventListener('close', hideError);
+
+    // Intercept the add-to-cart button on the way down to it.
+    form.addEventListener(
+      'click',
+      function (evt) {
+        if (confirmed) return;
+        var button = evt.target.closest('button[type="submit"], input[type="submit"]');
+        if (!button || !form.contains(button)) return;
+        evt.preventDefault();
+        evt.stopPropagation();
+        if (button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+        open(button);
+      },
+      true
+    );
+
+    // Belt and braces for a submit raised by anything other than that click.
+    form.addEventListener(
+      'submit',
+      function (evt) {
+        if (confirmed) return;
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        open(form.querySelector('button[type="submit"]'));
+      },
+      true
+    );
+
+    function onReady(fn) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fn, { once: true });
+      } else {
+        fn();
+      }
+    }
+
+    // Save the attributes and clear the recipient after a successful add, so the next gift starts blank.
+    onReady(function () {
+      if (typeof subscribe !== 'function' || typeof PUB_SUB_EVENTS === 'undefined') return;
+      subscribe(PUB_SUB_EVENTS.cartUpdate, function (event) {
+        var variantInput = form.querySelector('[name="id"]');
+        if (event.source !== 'product-form' || !variantInput) return;
+        if (String(event.productVariantId) !== String(variantInput.value)) return;
+        pushAttributes();
+        [first, last, email, message].forEach(function (el) {
+          el.value = '';
+        });
+        hideError();
+      });
+    });
+
+    // Let merchants see the popup while the "Gift details" block is selected in the editor.
+    document.addEventListener('shopify:block:select', function (evt) {
+      if (evt.detail && evt.detail.blockId === blockId) open(null);
+    });
+    document.addEventListener('shopify:block:deselect', function (evt) {
+      if (evt.detail && evt.detail.blockId === blockId) close();
+    });
+  })();
+</script>
