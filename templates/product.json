@@ -33,7 +33,10 @@
           "settings": {
             "show_sale_badge": false,
             "show_sale_amount": true,
-            "sale_display_type": "percentage"
+            "sale_display_type": "percentage",
+            "custom_price": "",
+            "custom_compare_at_price": "",
+            "custom_badge": ""
           }
         },
         "description": {
@@ -145,7 +148,7 @@
           "settings": {
             "heading": "How should I eat your meals? How many per day?",
             "icon": "none",
-            "row_content": "<p>Our meals are formulated based on <strong>traditional Eastern medicine</strong>, designed to actively support recovery and balance rather than simply satisfy hunger. We recommend eating <strong>at least two soups or stews per day</strong>, especially during the postpartum period.</p><p>This may sound like a lot—but in <strong>Korean postpartum tradition</strong>, mothers typically eat <strong>3–4 bowls of Seaweed Soup (Miyeok Guk)</strong> every day for several weeks after giving birth. The repetition is intentional—healing in these traditions comes through <strong>consistency and warmth</strong>, not variety.</p>",
+            "row_content": "<p>Our meals are formulated based on <strong>traditional Eastern food wisdom</strong>, designed to actively support recovery and balance rather than simply satisfy hunger. We recommend eating <strong>at least two soups or stews per day</strong>, especially during the postpartum period.</p><p>This may sound like a lot—but in <strong>Korean postpartum tradition</strong>, mothers typically eat <strong>3–4 bowls of Seaweed Soup (Miyeok Guk)</strong> every day for several weeks after giving birth. The repetition is intentional—healing in these traditions comes through <strong>consistency and warmth</strong>, not variety.</p>",
             "page": ""
           }
         },
@@ -248,6 +251,10 @@
         "heading": "Frequently Asked Questions.",
         "heading_size": "h2",
         "heading_alignment": "left",
+        "heading_position": "top",
+        "row_border": "theme",
+        "row_border_color": "#e5ddd8",
+        "row_border_width": 1,
         "layout": "none",
         "container_color_scheme": "",
         "color_scheme": "scheme-1",
@@ -280,6 +287,9 @@
         "heading_size": "h1",
         "subheading": "",
         "center_block": true,
+        "layout": "stacked",
+        "content_max_width": 720,
+        "anchor_id": "",
         "padding_top": 32,
         "padding_bottom": 32
       }
@@ -327,6 +337,8 @@
       "settings": {
         "desktop_content_position": "center",
         "content_alignment": "center",
+        "background_image_position": "center",
+        "background_image_opacity": 100,
         "color_scheme": "scheme-3",
         "full_width": true,
         "padding_top": 100,
